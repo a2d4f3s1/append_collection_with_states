@@ -1,0 +1,19 @@
+schema_version = "1.0.0"
+
+id = "append_collection_with_states"
+version = "0.3.0"
+name = "Append Collection with States"
+tagline = "Append collections preserving View Layer states"
+maintainer = "a2d4f3s1"
+type = "add-on"
+
+blender_version_min = "4.2.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+copyright = [
+  "2026 a2d4f3s1",
+]
+
+tags = ["Import-Export"]

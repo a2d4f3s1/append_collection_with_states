@@ -1,0 +1,36 @@
+# Track only the Extension itself (append_collection_with_states/).
+# Everything else is local development / personal context.
+
+# Personal/local items not for distribution
+.claude/
+tools/
+reference/
+
+# Linkmap client markers (workspace convention)
+*.client
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Build / distribution
+*.zip
+dist/
+build/
+
+# Blender working files (defensive — repo must not contain .blend files)
+*.blend
+*.blend1
+*.blend2
+*.blend@
+
+# Logs
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
