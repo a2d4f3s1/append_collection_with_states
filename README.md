@@ -6,7 +6,7 @@ Blender 4.2+ 拡張機能。コレクションをアペンドする際、ソー�
 
 ## 主な特徴
 
-- 3D View の N-panel に「Append with States」タブを追加
+- 3D View の N-panel に「Append with States」タブを追加（タブ名は Preferences で変更可）
 - ソース .blend を選んで Collection → View Layer を順に絞り込み、選択コレクションを Append
 - Append と同時に **アクティブ View Layer の LayerCollection** へ以下の状態を流し込み（個別 ON/OFF 可）：
   - Exclude / Hide Viewport / Holdout / Indirect Only
@@ -34,6 +34,17 @@ Append ボタン直下のチェックで、Append 後にアクティブシーン
 - 同じ `base` 名のグループ内で「サフィックス無し → 最小 `.NNN`」が親、残りが子
 - ワールド変形は `matrix_parent_inverse` で保持。ヘルパー自体は削除されません
 - キーワードが空文字列の場合は no-op
+
+## Preferences
+
+`Edit > Preferences > Add-ons > Append Collection with States` に 2 セクションあり：
+
+- **Panel**
+  - *Category (N-panel tab)*: 3D View N-panel のタブ名（既定 `Append with States`）。変更すると即時反映
+- **CryptoAsset**
+  - *Keyword*: CryptoAsset ヘルパー検出キーワード（既定 `CryptoAsset`）
+
+各項目右の `↺` ボタンで既定値に戻せます。
 
 ## インストール
 

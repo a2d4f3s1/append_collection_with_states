@@ -122,11 +122,37 @@ classes = (
 )
 
 
+_panel_registered = False
+
+
+def set_panel_category(category: str):
+    """Re-register ACWS_PT_panel under a new N-panel category."""
+    from .prefs import DEFAULT_PANEL_CATEGORY
+    cat = (category or "").strip() or DEFAULT_PANEL_CATEGORY
+    if not _panel_registered:
+        ACWS_PT_panel.bl_category = cat
+        return
+    if ACWS_PT_panel.bl_category == cat:
+        return
+    try:
+        bpy.utils.unregister_class(ACWS_PT_panel)
+    except RuntimeError:
+        pass
+    ACWS_PT_panel.bl_category = cat
+    bpy.utils.register_class(ACWS_PT_panel)
+
+
 def register():
+    global _panel_registered
+    from . import prefs
+    ACWS_PT_panel.bl_category = prefs.get_panel_category()
     for cls in classes:
         bpy.utils.register_class(cls)
+    _panel_registered = True
 
 
 def unregister():
+    global _panel_registered
+    _panel_registered = False
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)

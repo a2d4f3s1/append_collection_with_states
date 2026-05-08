@@ -7,6 +7,12 @@ from bpy.types import AddonPreferences, Operator
 
 
 DEFAULT_KEYWORD = "CryptoAsset"
+DEFAULT_PANEL_CATEGORY = "Append with States"
+
+
+def _update_panel_category(self, context):
+    from . import ui
+    ui.set_panel_category(self.panel_category)
 
 
 class ACWS_OT_reset_cryptoasset_keyword(Operator):
@@ -21,8 +27,27 @@ class ACWS_OT_reset_cryptoasset_keyword(Operator):
         return {'FINISHED'}
 
 
+class ACWS_OT_reset_panel_category(Operator):
+    """Reset panel category to default"""
+    bl_idname = "acws.reset_panel_category"
+    bl_label = "Reset to Default"
+    bl_options = {'REGISTER', 'INTERNAL'}
+
+    def execute(self, context):
+        prefs = context.preferences.addons[__package__].preferences
+        prefs.panel_category = DEFAULT_PANEL_CATEGORY
+        return {'FINISHED'}
+
+
 class ACWS_AddonPreferences(AddonPreferences):
     bl_idname = __package__
+
+    panel_category: StringProperty(
+        name="Panel Category",
+        description="N-panel tab name where this addon's panel appears",
+        default=DEFAULT_PANEL_CATEGORY,
+        update=_update_panel_category,
+    )
 
     cryptoasset_keyword: StringProperty(
         name="CryptoAsset Keyword",
@@ -36,8 +61,27 @@ class ACWS_AddonPreferences(AddonPreferences):
 
     def draw(self, context):
         layout = self.layout
-        row = layout.row(align=True)
-        row.prop(self, "cryptoasset_keyword")
+
+        # ── Panel ────────────────────────────────────────────
+        box = layout.box()
+        box.label(text="Panel", icon='WINDOW')
+        split = box.split(factor=0.3, align=True)
+        split.label(text="Category (N-panel tab)")
+        row = split.row(align=True)
+        row.prop(self, "panel_category", text="")
+        row.operator(
+            ACWS_OT_reset_panel_category.bl_idname,
+            text="",
+            icon='LOOP_BACK',
+        )
+
+        # ── CryptoAsset ──────────────────────────────────────
+        box = layout.box()
+        box.label(text="CryptoAsset", icon='OUTLINER_OB_EMPTY')
+        split = box.split(factor=0.3, align=True)
+        split.label(text="Keyword")
+        row = split.row(align=True)
+        row.prop(self, "cryptoasset_keyword", text="")
         row.operator(
             ACWS_OT_reset_cryptoasset_keyword.bl_idname,
             text="",
@@ -54,8 +98,19 @@ def get_keyword() -> str:
         return DEFAULT_KEYWORD
 
 
+def get_panel_category() -> str:
+    """Read the configured panel category. Falls back to default if empty/unavailable."""
+    try:
+        prefs = bpy.context.preferences.addons[__package__].preferences
+        cat = prefs.panel_category.strip()
+        return cat or DEFAULT_PANEL_CATEGORY
+    except (KeyError, AttributeError):
+        return DEFAULT_PANEL_CATEGORY
+
+
 classes = (
     ACWS_OT_reset_cryptoasset_keyword,
+    ACWS_OT_reset_panel_category,
     ACWS_AddonPreferences,
 )
 
