@@ -4,8 +4,9 @@ External .blend access strategy:
 - Pure name listing (scenes/collections) uses libraries.load() without populating data_to,
   so no datablocks are created and no library reference remains.
 - View layer enumeration and state snapshot require link=True with the target Scene,
-  because LayerCollection state lives on Scene.view_layers. The linked scene and its
-  library are removed in the finally block to keep the host file clean.
+  because LayerCollection state lives on Scene.view_layers. The finally block removes
+  only what that link pass brought in, so a Library or Scene the host file already
+  linked from the same path survives untouched.
 """
 from __future__ import annotations
 
@@ -23,6 +24,12 @@ def _normalize(filepath: str) -> str:
     return os.path.normcase(os.path.abspath(bpy.path.abspath(filepath)))
 
 
+def _scene_key(scene: bpy.types.Scene) -> Tuple[str, str]:
+    """Identity of a Scene datablock across the link pass (name + owning library)."""
+    lib = scene.library
+    return (scene.name, _normalize(lib.filepath) if lib is not None else "")
+
+
 def peek_scene_and_collection_names(filepath: str) -> Tuple[List[str], List[str]]:
     """Read scene and top-level datablock names from a .blend without loading them."""
     with bpy.data.libraries.load(filepath, link=False) as (data_from, data_to):
@@ -33,8 +40,17 @@ def peek_scene_and_collection_names(filepath: str) -> Tuple[List[str], List[str]
 
 @contextmanager
 def _temporary_linked_scene(filepath: str, scene_name: str):
-    """Link a Scene from an external .blend for read-only inspection, then drop it."""
+    """Link a Scene from an external .blend for read-only inspection, then drop it.
+
+    Cleanup is limited to datablocks this call created. If the host file already links
+    the same .blend (or even the same Scene), those pre-existing datablocks are reused
+    for the inspection and left in place afterwards -- removing them would silently
+    destroy the user's own links.
+    """
     target = _normalize(filepath)
+
+    known_libs = {lib.name for lib in bpy.data.libraries}
+    known_scenes = {_scene_key(scene) for scene in bpy.data.scenes}
 
     found = False
     with bpy.data.libraries.load(filepath, link=True) as (data_from, data_to):
@@ -53,27 +69,26 @@ def _temporary_linked_scene(filepath: str, scene_name: str):
                 linked_scene = scene
                 break
 
+    scene_is_ours = (
+        linked_scene is not None and _scene_key(linked_scene) not in known_scenes
+    )
+
     try:
         yield linked_scene
     finally:
-        if linked_scene is not None:
+        if scene_is_ours and linked_scene is not None:
             try:
                 bpy.data.scenes.remove(linked_scene)
             except (ReferenceError, RuntimeError):
                 pass
         for lib in list(bpy.data.libraries):
             try:
+                if lib.name in known_libs:
+                    continue
                 if _normalize(lib.filepath) == target:
                     bpy.data.libraries.remove(lib)
             except (ReferenceError, RuntimeError):
                 pass
-
-
-def peek_view_layer_names(filepath: str, scene_name: str) -> List[str]:
-    with _temporary_linked_scene(filepath, scene_name) as scene:
-        if scene is None:
-            return []
-        return [vl.name for vl in scene.view_layers]
 
 
 def peek_scene_collections_and_vls(
