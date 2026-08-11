@@ -72,13 +72,16 @@ class ACWS_PT_panel(Panel):
                 rows=8,
             )
             box.label(text="Change All View Layer", icon='RENDERLAYERS')
+            # scale_x multiplies the equal share a row hands each child, so widths are
+            # gained by scaling the element that needs room *up* -- scaling the others
+            # down only feeds the dropdown and starves the icon button.
             row = box.row(align=True)
-            row.prop(st, "view_layer_choice", text="")
+            vl_row = row.row(align=True)
+            vl_row.scale_x = 2.4
+            vl_row.prop(st, "view_layer_choice", text="")
             # The verb rides on the button itself: an icon-only Apply was unreadable.
-            sub = row.row(align=True)
-            sub.scale_x = 0.7
-            sub.operator("acws.apply_all_view_layers", text="Apply")
-            sub.operator("acws.reset_collection_rows", text="", icon='LOOP_BACK')
+            row.operator("acws.apply_all_view_layers", text="Apply")
+            row.operator("acws.reset_collection_rows", text="", icon='LOOP_BACK')
 
         # ── Pull States (collapsible, default open) ───────────
         box = layout.box()
