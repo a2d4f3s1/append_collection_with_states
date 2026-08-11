@@ -39,8 +39,8 @@ Append ボタン直下のチェックで、Append 後にアクティブシーン
 
 `Edit > Preferences > Add-ons > Append Collection with States` に 2 セクションあり：
 
-- **Panel**
-  - *Category (N-panel tab)*: 3D View N-panel のタブ名（既定 `Append with States`）。変更すると即時反映
+- **General**
+  - *Category (N-Panel)*: 3D View N-panel のタブ名（既定 `Append with States`）。変更すると即時反映
 - **CryptoAsset**
   - *Keyword*: CryptoAsset ヘルパー検出キーワード（既定 `CryptoAsset`）
 

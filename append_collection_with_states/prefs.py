@@ -43,8 +43,8 @@ class ACWS_AddonPreferences(AddonPreferences):
     bl_idname = __package__
 
     panel_category: StringProperty(
-        name="Panel Category",
-        description="N-panel tab name where this addon's panel appears",
+        name="Category (N-Panel)",
+        description="Tab category in the N-panel sidebar (bl_category)",
         default=DEFAULT_PANEL_CATEGORY,
         update=_update_panel_category,
     )
@@ -62,11 +62,11 @@ class ACWS_AddonPreferences(AddonPreferences):
     def draw(self, context):
         layout = self.layout
 
-        # ── Panel ────────────────────────────────────────────
+        # ── General ──────────────────────────────────────────
         box = layout.box()
-        box.label(text="Panel", icon='WINDOW')
+        box.label(text="General", icon='WINDOW')
         split = box.split(factor=0.3, align=True)
-        split.label(text="Category (N-panel tab)")
+        split.label(text="Category (N-Panel)")
         row = split.row(align=True)
         row.prop(self, "panel_category", text="")
         row.operator(
