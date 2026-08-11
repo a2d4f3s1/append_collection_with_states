@@ -6,6 +6,8 @@ import os
 import bpy
 from bpy.types import Panel, UIList
 
+from . import state
+
 
 class ACWS_UL_collections(UIList):
     bl_idname = "ACWS_UL_collections"
@@ -13,7 +15,26 @@ class ACWS_UL_collections(UIList):
     def draw_item(
         self, context, layout, data, item, icon, active_data, active_propname, index
     ):
-        layout.label(text=item.name, icon='OUTLINER_COLLECTION')
+        st = context.window_manager.acws
+        candidates = state.vl_candidates(st.filepath, item.name)
+
+        row = layout.row(align=True)
+        row.prop(item, "selected", text="")
+
+        name_col = row.column()
+        name_col.scale_x = 1.2
+        name_col.active = item.selected
+        name_col.label(text=item.name, icon='OUTLINER_COLLECTION')
+
+        # Column widths are tuned with scale_x only; split() is avoided because its factor
+        # behaves counter-intuitively for this kind of row.
+        vl_col = row.column()
+        vl_col.scale_x = 1.6
+        # Nothing to choose with zero or one candidate. The widget stays (so the column
+        # does not jump) but is greyed out; a collection outside every scene tree shows
+        # the "(no view layer)" fallback item.
+        vl_col.enabled = item.selected and len(candidates) > 1
+        vl_col.prop(item, "vl_choice", text="")
 
 
 class ACWS_PT_panel(Panel):
@@ -36,9 +57,9 @@ class ACWS_PT_panel(Panel):
             row.operator("acws.clear_filepath", text="", icon='X')
         box.label(text=os.path.basename(st.filepath) if st.filepath else "(none)")
 
-        # ── Collection ────────────────────────────────────────
+        # ── Collections ───────────────────────────────────────
         box = layout.box()
-        box.label(text="Collection", icon='OUTLINER_COLLECTION')
+        box.label(text="Collections", icon='OUTLINER_COLLECTION')
         if not st.filepath:
             box.label(text="Choose a .blend first", icon='INFO')
         elif not st.collection_items:
@@ -50,18 +71,14 @@ class ACWS_PT_panel(Panel):
                 st, "collection_index",
                 rows=8,
             )
-
-        # ── View Layer ────────────────────────────────────────
-        box = layout.box()
-        box.label(text="View Layer", icon='RENDERLAYERS')
-        if (
-            not st.filepath
-            or st.collection_index < 0
-            or st.collection_index >= len(st.collection_items)
-        ):
-            box.label(text="Select a collection first", icon='INFO')
-        else:
-            box.prop(st, "view_layer_choice", text="")
+            box.label(text="Change All View Layer", icon='RENDERLAYERS')
+            row = box.row(align=True)
+            row.prop(st, "view_layer_choice", text="")
+            # The verb rides on the button itself: an icon-only Apply was unreadable.
+            sub = row.row(align=True)
+            sub.scale_x = 0.7
+            sub.operator("acws.apply_all_view_layers", text="Apply")
+            sub.operator("acws.reset_collection_rows", text="", icon='LOOP_BACK')
 
         # ── Pull States (collapsible, default open) ───────────
         box = layout.box()
@@ -97,10 +114,8 @@ class ACWS_PT_panel(Panel):
 
         # ── Append button ─────────────────────────────────────
         layout.separator()
-        ready = (
-            bool(st.filepath)
-            and 0 <= st.collection_index < len(st.collection_items)
-            and st.view_layer_choice not in ("", "__none__")
+        ready = bool(st.filepath) and any(
+            item.selected for item in st.collection_items
         )
         row = layout.row()
         row.scale_y = 1.5
