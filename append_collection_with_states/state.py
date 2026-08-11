@@ -3,7 +3,8 @@
 State lives on `bpy.types.WindowManager.acws` so it is transient (not saved with .blend).
 The `_peek_cache` module-level dict caches data read from external .blend files;
 EnumProperty items callbacks fire frequently, so re-linking on every call would be
-unacceptable performance-wise.
+unacceptable performance-wise. `_enum_items_ref` keeps the item tuples handed to
+Blender alive, which the EnumProperty callback contract requires.
 """
 from __future__ import annotations
 
@@ -28,6 +29,12 @@ _FALLBACK_ENUM: List[Tuple[str, str, str]] = [("__none__", "<none>", "")]
 # Per-filepath cache. See module docstring.
 _peek_cache: Dict[str, Dict] = {}
 
+# Blender does not own the strings an EnumProperty items callback returns; the API docs
+# warn that the enum "will misbehave or even crash" unless Python keeps a reference to
+# them. Newly built item tuples are therefore parked here, keyed by
+# (normalized filepath, collection name), for as long as that selection can be shown.
+_enum_items_ref: Dict[Tuple[str, str], List[Tuple[str, str, str]]] = {}
+
 
 def get_cache(filepath: str) -> Dict:
     return _peek_cache.setdefault(peek._normalize(filepath), {})
@@ -35,9 +42,13 @@ def get_cache(filepath: str) -> Dict:
 
 def clear_cache(filepath: str = "") -> None:
     if filepath:
-        _peek_cache.pop(peek._normalize(filepath), None)
+        key = peek._normalize(filepath)
+        _peek_cache.pop(key, None)
+        for ref_key in [k for k in _enum_items_ref if k[0] == key]:
+            del _enum_items_ref[ref_key]
     else:
         _peek_cache.clear()
+        _enum_items_ref.clear()
 
 
 def _ensure_scene_data(filepath: str, scene_name: str) -> None:
@@ -62,6 +73,11 @@ def _vl_choice_items(self, context):
         return _FALLBACK_ENUM
     selected_coll = self.collection_items[self.collection_index].name
 
+    ref_key = (peek._normalize(fp), selected_coll)
+    cached = _enum_items_ref.get(ref_key)
+    if cached is not None:
+        return cached
+
     cache = get_cache(fp)
     items: List[Tuple[str, str, str]] = []
     for scene_name in cache.get("scenes", []):
@@ -71,7 +87,12 @@ def _vl_choice_items(self, context):
         for vl in cache.get("scene_vls", {}).get(scene_name, []):
             items.append((f"{scene_name}::{vl}", f"{scene_name} > {vl}", ""))
 
-    return items if items else list(_FALLBACK_ENUM)
+    if not items:
+        # Module-level constant: its strings are already owned by Python.
+        return _FALLBACK_ENUM
+
+    _enum_items_ref[ref_key] = items
+    return items
 
 
 class ACWS_PG_collection_item(PropertyGroup):
@@ -124,3 +145,4 @@ def unregister():
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)
     _peek_cache.clear()
+    _enum_items_ref.clear()
