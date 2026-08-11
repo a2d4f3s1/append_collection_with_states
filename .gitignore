@@ -1,36 +1,44 @@
-# Track only the Extension itself (append_collection_with_states/).
-# Everything else is local development / personal context.
+# Allowlist mode: ignore everything by default at the project root.
+# Only the addon body and standard public-facing files are tracked.
+# Everything else (local working directories, build output, *.client etc.)
+# stays local but never reaches GitHub.
 
-# Personal/local items not for distribution
-.claude/
-tools/
-reference/
+# Default: ignore everything at the project root
+/*
 
-# Linkmap client markers (workspace convention)
+# Explicitly track these
+!/.gitignore
+!/README.md
+!/CHANGELOG.md
+!/LICENSE
+!/append_collection_with_states/
+
+# README で参照する画像だけ docs/ 直下から allowlist で公開する。
+# それ以外の docs/ 内ファイルは track 外。
+!/docs/
+/docs/*
+!/docs/*.png
+!/docs/*.jpg
+!/docs/*.jpeg
+!/docs/*.gif
+!/docs/*.svg
+!/docs/*.webp
+
+# Safety-net patterns that apply inside tracked directories too
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+**/*.so
+**/.Python
+**/*.egg-info/
+**/.eggs/
+**/.DS_Store
+**/Thumbs.db
+**/desktop.ini
+**/*.blend
+**/*.blend1
+**/*.blend2
+**/*.blend@
+
+# linkmap client markers (never tracked)
 *.client
-
-# Python artifacts
-__pycache__/
-*.py[cod]
-*.pyo
-
-# Build / distribution
-*.zip
-dist/
-build/
-
-# Blender working files (defensive — repo must not contain .blend files)
-*.blend
-*.blend1
-*.blend2
-*.blend@
-
-# Logs
-*.log
-
-# Editor / OS
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-desktop.ini
