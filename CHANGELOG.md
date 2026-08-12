@@ -3,7 +3,7 @@
 このファイルは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に準拠し、
 バージョン番号は [Semantic Versioning](https://semver.org/lang/ja/) に従います。
 
-## [0.5.0] - 未リリース
+## [0.5.0] - 2026-08-11
 
 ### 追加
 
@@ -23,7 +23,7 @@
 - 同じコレクションに複数の View Layer の状態が当たる場合は、**リストで上にある行の
   View Layer を優先**します。件数は実行後に報告されます
 
-## [0.4.1] - 未リリース
+## [0.4.1] - 未リリース（0.5.0 に含まれます）
 
 ### 修正
 
@@ -59,5 +59,6 @@
 - オプション機能: Append 後に `CryptoAsset.NNN` 命名のヘルパーを若い番号配下へ
   親子付け統合（検出キーワードは Preferences で変更可）
 
+[0.5.0]: https://github.com/a2d4f3s1/append_collection_with_states/releases/tag/v0.5.0
 [0.4.0]: https://github.com/a2d4f3s1/append_collection_with_states/releases/tag/v0.4.0
 [0.3.0]: https://github.com/a2d4f3s1/append_collection_with_states/releases/tag/v0.3.0
